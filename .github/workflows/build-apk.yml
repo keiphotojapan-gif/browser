@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -21,19 +21,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK
         run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
 
       - name: Extract project
-        run: unzip GlassBrowser_2.1_fixed.zip -d project
+        run: unzip -o GlassBrowser_2.1_fixed.zip -d project
 
       - name: Build APK
         working-directory: project
-        run: bash gradlew assembleDebug --no-daemon
+        run: bash gradlew assembleDebug --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: GlassBrowser-APK
           path: project/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
